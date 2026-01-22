@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#9333ea">
+    <meta name="description" content="Planit - Stay organized, stay productive">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Planit">
+    <title>Planit</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:rgb(147,51,234);stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:rgb(219,39,119);stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23grad)'/%3E%3Cpath d='M30 35h40v8H30z M30 50h40v8H30z M30 65h25v8H30z' fill='white' opacity='0.9'/%3E%3Ccircle cx='72' cy='69' r='4' fill='white'/%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overscroll-behavior: none;
+        }
+        .app {
+            min-height: 100vh;
+            padding: 1rem;
+            transition: background-color 0.3s;
+        }
+        .app.dark { background-color: #111827; }
+        .app.light { background-color: #f9fafb; }
+        
+        .container {
+            max-width: 42rem;
+            margin: 0 auto;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: background-color 0.3s;
+        }
+        .container.dark { background-color: #1f2937; }
+        .container.light { background-color: white; }
+        
+        .header {
+            padding: 1.5rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header.purple { background: linear-gradient(to right, #9333ea, #db2777); }
+        .header.blue { background: linear-gradient(to right, #2563eb, #06b6d4); }
+        .header.green { background: linear-gradient(to right, #059669, #0d9488); }
+        .header.orange { background: linear-gradient(to right, #ea580c, #dc2626); }
+        
+        h1 { font-size: 1.875rem; font-weight: bold; }
+        .subtitle { color: rgba(255,255,255,0.8); margin-top: 0.25rem; }
+        
+        button {
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .settings-btn {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            color: white;
+        }
+        .settings-btn:hover { background: rgba(255,255,255,0.3); }
+        
+        .settings {
+            padding: 1.5rem;
+            border-bottom: 1px solid;
+        }
+        .settings.dark { background-color: #374151; border-color: #4b5563; }
+        .settings.light { background-color: #f9fafb; border-color: #e5e7eb; }
+        
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .setting-row:last-child { margin-bottom: 0; }
+        
+        .toggle {
+            position: relative;
+            width: 3.5rem;
+            height: 1.75rem;
+            border-radius: 9999px;
+            transition: background-color 0.3s;
+        }
+        .toggle.purple { background: linear-gradient(to right, #9333ea, #db2777); }
+        .toggle.blue { background: linear-gradient(to right, #2563eb, #06b6d4); }
+        .toggle.green { background: linear-gradient(to right, #059669, #0d9488); }
+        .toggle.orange { background: linear-gradient(to right, #ea580c, #dc2626); }
+        .toggle.off { background-color: #d1d5db; }
+        
+        .toggle-knob {
+            position: absolute;
+            top: 0.25rem;
+            left: 0.25rem;
+            width: 1.25rem;
+            height: 1.25rem;
+            background: white;
+            border-radius: 9999px;
+            transition: transform 0.3s;
+        }
+        .toggle-knob.on { transform: translateX(1.75rem); }
+        
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+        .color-btn {
+            height: 3rem;
+            border-radius: 0.75rem;
+            transition: transform 0.2s;
+        }
+        .color-btn:hover { transform: scale(1.05); }
+        .color-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.5);
+        }
+        .color-btn.purple { background: linear-gradient(to right, #9333ea, #db2777); }
+        .color-btn.blue { background: linear-gradient(to right, #2563eb, #06b6d4); }
+        .color-btn.green { background: linear-gradient(to right, #059669, #0d9488); }
+        .color-btn.orange { background: linear-gradient(to right, #ea580c, #dc2626); }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid;
+        }
+        .tabs.dark { border-color: #4b5563; }
+        .tabs.light { border-color: #e5e7eb; }
+        
+        .tab {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .tab.dark { color: #9ca3af; }
+        .tab.light { color: #6b7280; }
+        .tab.dark:hover { background-color: #374151; }
+        .tab.light:hover { background-color: #f9fafb; }
+        .tab.active.dark { background-color: #374151; border-bottom: 2px solid; }
+        .tab.active.light { background-color: #faf5ff; border-bottom: 2px solid; }
+        .tab.active.purple { color: #a855f7; border-color: #a855f7; }
+        .tab.active.blue { color: #3b82f6; border-color: #3b82f6; }
+        .tab.active.green { color: #10b981; border-color: #10b981; }
+        .tab.active.orange { color: #f97316; border-color: #f97316; }
+        
+        .content {
+            padding: 1.5rem;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        input, textarea {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.3);
+        }
+        input.dark, textarea.dark {
+            background-color: #374151;
+            border-color: #4b5563;
+            color: white;
+        }
+        input.light, textarea.light {
+            background-color: white;
+            border-color: #d1d5db;
+            color: #111827;
+        }
+        input.dark::placeholder, textarea.dark::placeholder { color: #9ca3af; }
+        input.light::placeholder, textarea.light::placeholder { color: #9ca3af; }
+        
+        .flex-input { flex: 1; }
+        textarea {
+            width: 100%;
+            resize: none;
+            margin-bottom: 0.75rem;
+        }
+        
+        .add-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            color: white;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .add-btn.purple { background: linear-gradient(to right, #9333ea, #db2777); }
+        .add-btn.blue { background: linear-gradient(to right, #2563eb, #06b6d4); }
+        .add-btn.green { background: linear-gradient(to right, #059669, #0d9488); }
+        .add-btn.orange { background: linear-gradient(to right, #ea580c, #dc2626); }
+        
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .item {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: background-color 0.2s;
+        }
+        .item.dark { background-color: #374151; }
+        .item.light { background-color: #f9fafb; }
+        .item.dark:hover { background-color: #4b5563; }
+        .item.light:hover { background-color: #f3f4f6; }
+        
+        .checkbox {
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 2px solid;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .checkbox.dark { border-color: #4b5563; }
+        .checkbox.light { border-color: #d1d5db; }
+        .checkbox.checked.purple { background: linear-gradient(to right, #9333ea, #db2777); border-color: #9333ea; }
+        .checkbox.checked.blue { background: linear-gradient(to right, #2563eb, #06b6d4); border-color: #2563eb; }
+        .checkbox.checked.green { background: linear-gradient(to right, #059669, #0d9488); border-color: #059669; }
+        .checkbox.checked.orange { background: linear-gradient(to right, #ea580c, #dc2626); border-color: #ea580c; }
+        
+        .item-text {
+            flex: 1;
+        }
+        .item-text.dark { color: #e5e7eb; }
+        .item-text.light { color: #111827; }
+        .item-text.completed {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+        
+        .time-badge {
+            font-weight: 600;
+            background: linear-gradient(to right, #9333ea, #db2777);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            min-width: 4rem;
+        }
+        
+        .delete-btn {
+            background: none;
+            padding: 0.25rem;
+            color: #9ca3af;
+        }
+        .delete-btn:hover { color: #ef4444; }
+        
+        .note-item {
+            cursor: pointer;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+        }
+        .note-item.dark { background-color: #374151; }
+        .note-item.light { background-color: #f9fafb; }
+        .note-item.dark:hover { background-color: #4b5563; }
+        .note-item.light:hover { background-color: #f3f4f6; }
+        .note-item.active {
+            box-shadow: 0 0 0 2px #9333ea;
+        }
+        
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+        .note-title {
+            font-weight: 600;
+        }
+        .note-title.dark { color: #e5e7eb; }
+        .note-title.light { color: #111827; }
+        
+        .note-content {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        .note-content.dark { color: #9ca3af; }
+        .note-content.light { color: #6b7280; }
+        
+        .note-time {
+            font-size: 0.75rem;
+        }
+        .note-time.dark { color: #6b7280; }
+        .note-time.light { color: #9ca3af; }
+        
+        .hidden { display: none; }
+        
+        .text-dark { color: #e5e7eb; }
+        .text-light { color: #111827; }
+        .text-muted-dark { color: #d1d5db; }
+        .text-muted-light { color: #6b7280; }
+        
+        .cancel-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 500;
+        }
+        .cancel-btn.dark {
+            background-color: #374151;
+            color: #d1d5db;
+        }
+        .cancel-btn.light {
+            background-color: #e5e7eb;
+            color: #6b7280;
+        }
+        .cancel-btn:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // State management
+        let state = {
+            activeTab: 'schedule',
+            showSettings: false,
+            darkMode: true,
+            colorScheme: 'purple',
+            scheduleItems: [
+                { id: 1, time: '09:00', task: 'Team meeting', completed: false },
+                { id: 2, time: '14:00', task: 'Project review', completed: false }
+            ],
+            todos: [
+                { id: 1, text: 'Complete report', completed: false },
+                { id: 2, text: 'Call dentist', completed: true }
+            ],
+            shopping: [
+                { id: 1, text: 'Milk', completed: false },
+                { id: 2, text: 'Bread', completed: false }
+            ],
+            notes: [
+                { id: 1, title: 'Meeting Notes', content: 'Discuss Q1 goals and project timeline', lastEdited: new Date().toISOString() }
+            ],
+            newItem: '',
+            newTime: '',
+            noteTitle: '',
+            noteContent: '',
+            editingNote: null
+        };
+
+        // Load from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('planit-data');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    state = { ...state, ...data };
+                } catch (e) {
+                    console.error('Failed to load data');
+                }
+            }
+        }
+
+        // Save to localStorage
+        function saveState() {
+            localStorage.setItem('planit-data', JSON.stringify(state));
+        }
+
+        // Render functions
+        function render() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="app ${state.darkMode ? 'dark' : 'light'}">
+                    <div class="container ${state.darkMode ? 'dark' : 'light'}">
+                        ${renderHeader()}
+                        ${state.showSettings ? renderSettings() : ''}
+                        ${renderTabs()}
+                        ${renderContent()}
+                    </div>
+                </div>
+            `;
+            attachEventListeners();
+        }
+
+        function renderHeader() {
+            return `
+                <div class="header ${state.colorScheme}">
+                    <div>
+                        <h1>Planit</h1>
+                        <div class="subtitle">Stay organized, stay productive</div>
+                    </div>
+                    <button class="settings-btn" onclick="toggleSettings()">⚙️</button>
+                </div>
+            `;
+        }
+
+        function renderSettings() {
+            return `
+                <div class="settings ${state.darkMode ? 'dark' : 'light'}">
+                    <h3 class="${state.darkMode ? 'text-dark' : 'text-light'}" style="margin-bottom: 1rem; font-size: 1.125rem; font-weight: 600;">Settings</h3>
+                    <div class="setting-row">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span>${state.darkMode ? '🌙' : '☀️'}</span>
+                            <span class="${state.darkMode ? 'text-muted-dark' : 'text-muted-light'}">Dark Mode</span>
+                        </div>
+                        <button class="toggle ${state.darkMode ? state.colorScheme : 'off'}" onclick="toggleDarkMode()">
+                            <div class="toggle-knob ${state.darkMode ? 'on' : ''}"></div>
+                        </button>
+                    </div>
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                            <div style="width: 1.25rem; height: 1.25rem; border-radius: 0.25rem; background: linear-gradient(to right, #9333ea, #db2777);"></div>
+                            <span class="${state.darkMode ? 'text-muted-dark' : 'text-muted-light'}">Color Scheme</span>
+                        </div>
+                        <div class="color-grid">
+                            <button class="color-btn purple ${state.colorScheme === 'purple' ? 'active' : ''}" onclick="setColorScheme('purple')"></button>
+                            <button class="color-btn blue ${state.colorScheme === 'blue' ? 'active' : ''}" onclick="setColorScheme('blue')"></button>
+                            <button class="color-btn green ${state.colorScheme === 'green' ? 'active' : ''}" onclick="setColorScheme('green')"></button>
+                            <button class="color-btn orange ${state.colorScheme === 'orange' ? 'active' : ''}" onclick="setColorScheme('orange')"></button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTabs() {
+            const tabs = [
+                { id: 'schedule', label: 'Schedule', icon: '📅' },
+                { id: 'todos', label: 'To-Do', icon: '✓' },
+                { id: 'shopping', label: 'Shopping', icon: '🛒' },
+                { id: 'notes', label: 'Notes', icon: '📝' }
+            ];
+            
+            return `
+                <div class="tabs ${state.darkMode ? 'dark' : 'light'}">
+                    ${tabs.map(tab => `
+                        <button class="tab ${state.darkMode ? 'dark' : 'light'} ${state.activeTab === tab.id ? `active ${state.colorScheme}` : ''}" 
+                                onclick="setActiveTab('${tab.id}')">
+                            <span>${tab.icon}</span>
+                            <span>${tab.label}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderContent() {
+            return `
+                <div class="content">
+                    ${state.activeTab === 'notes' ? renderNoteInput() : renderRegularInput()}
+                    <div class="item-list">
+                        ${renderItems()}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRegularInput() {
+            return `
+                <div class="input-group">
+                    ${state.activeTab === 'schedule' ? `
+                        <input type="time" 
+                               class="${state.darkMode ? 'dark' : 'light'}" 
+                               value="${state.newTime}"
+                               onchange="updateNewTime(this.value)">
+                    ` : ''}
+                    <input type="text" 
+                           class="flex-input ${state.darkMode ? 'dark' : 'light'}" 
+                           placeholder="${state.activeTab === 'schedule' ? 'Add task...' : state.activeTab === 'todos' ? 'Add to-do...' : 'Add item...'}"
+                           value="${state.newItem}"
+                           oninput="updateNewItem(this.value)"
+                           onkeydown="if(event.key==='Enter') addItem()">
+                    <button class="add-btn ${state.colorScheme}" onclick="addItem()">
+                        <span>+</span>
+                        <span>Add</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderNoteInput() {
+            return `
+                <div style="margin-bottom: 1.5rem;">
+                    <input type="text" 
+                           class="flex-input ${state.darkMode ? 'dark' : 'light'}" 
+                           placeholder="Note title..."
+                           value="${state.noteTitle}"
+                           oninput="updateNoteTitle(this.value)"
+                           style="width: 100%; margin-bottom: 0.75rem;">
+                    <textarea class="${state.darkMode ? 'dark' : 'light'}"
+                              placeholder="Note content..."
+                              rows="4"
+                              oninput="updateNoteContent(this.value)">${state.noteContent}</textarea>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="add-btn ${state.colorScheme}" onclick="addNote()" style="flex: 1;">
+                            <span>+</span>
+                            <span>${state.editingNote ? 'Update Note' : 'Add Note'}</span>
+                        </button>
+                        ${state.editingNote ? `
+                            <button class="cancel-btn ${state.darkMode ? 'dark' : 'light'}" onclick="cancelEditNote()">
+                                Cancel
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderItems() {
+            if (state.activeTab === 'schedule') {
+                return state.scheduleItems.map(item => `
+                    <div class="item ${state.darkMode ? 'dark' : 'light'}">
+                        <button class="checkbox ${state.darkMode ? 'dark' : 'light'} ${item.completed ? `checked ${state.colorScheme}` : ''}"
+                                onclick="toggleSchedule(${item.id})">
+                            ${item.completed ? '✓' : ''}
+                        </button>
+                        <span class="time-badge">${item.time}</span>
+                        <span class="item-text ${state.darkMode ? 'dark' : 'light'} ${item.completed ? 'completed' : ''}">${item.task}</span>
+                        <button class="delete-btn" onclick="deleteSchedule(${item.id})">✕</button>
+                    </div>
+                `).join('');
+            } else if (state.activeTab === 'todos') {
+                return state.todos.map(item => `
+                    <div class="item ${state.darkMode ? 'dark' : 'light'}">
+                        <button class="checkbox ${state.darkMode ? 'dark' : 'light'} ${item.completed ? `checked ${state.colorScheme}` : ''}"
+                                onclick="toggleTodo(${item.id})">
+                            ${item.completed ? '✓' : ''}
+                        </button>
+                        <span class="item-text ${state.darkMode ? 'dark' : 'light'} ${item.completed ? 'completed' : ''}">${item.text}</span>
+                        <button class="delete-btn" onclick="deleteTodo(${item.id})">✕</button>
+                    </div>
+                `).join('');
+            } else if (state.activeTab === 'shopping') {
+                return state.shopping.map(item => `
+                    <div class="item ${state.darkMode ? 'dark' : 'light'}">
+                        <button class="checkbox ${state.darkMode ? 'dark' : 'light'} ${item.completed ? `checked ${state.colorScheme}` : ''}"
+                                onclick="toggleShopping(${item.id})">
+                            ${item.completed ? '✓' : ''}
+                        </button>
+                        <span class="item-text ${state.darkMode ? 'dark' : 'light'} ${item.completed ? 'completed' : ''}">${item.text}</span>
+                        <button class="delete-btn" onclick="deleteShopping(${item.id})">✕</button>
+                    </div>
+                `).join('');
+            } else {
+                return state.notes.map(note => `
+                    <div class="note-item ${state.darkMode ? 'dark' : 'light'} ${state.editingNote?.id === note.id ? 'active' : ''}"
+                         onclick="editNote(${note.id})">
+                        <div class="note-header">
+                            <h3 class="note-title ${state.darkMode ? 'dark' : 'light'}">${note.title}</h3>
+                            <button class="delete-btn" onclick="event.stopPropagation(); deleteNote(${note.id})">✕</button>
+                        </div>
+                        ${note.content ? `<p class="note-content ${state.darkMode ? 'dark' : 'light'}">${note.content}</p>` : ''}
+                        <p class="note-time ${state.darkMode ? 'dark' : 'light'}">
+                            ${new Date(note.lastEdited).toLocaleDateString()} ${new Date(note.lastEdited).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
+                        </p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function attachEventListeners() {
+            // Event listeners are handled inline with onclick
+        }
+
+        // Actions
+        function toggleSettings() {
+            state.showSettings = !state.showSettings;
+            render();
+        }
+
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            saveState();
+            render();
+        }
+
+        function editNote(id) {
+            const note = state.notes.find(n => n.id === id);
+            if (note) {
+                state.editingNote = note;
+                state.noteTitle = note.title;
+                state.noteContent = note.content;
+                render();
+            }
+        }
+
+        function cancelEditNote() {
+            state.editingNote = null;
+            state.noteTitle = '';
+            state.noteContent = '';
+            render();
+        }
+
+        function toggleSchedule(id) {
+            state.scheduleItems = state.scheduleItems.map(item =>
+                item.id === id ? { ...item, completed: !item.completed } : item
+            );
+            saveState();
+            render();
+        }
+
+        function toggleTodo(id) {
+            state.todos = state.todos.map(item =>
+                item.id === id ? { ...item, completed: !item.completed } : item
+            );
+            saveState();
+            render();
+        }
+
+        function toggleShopping(id) {
+            state.shopping = state.shopping.map(item =>
+                item.id === id ? { ...item, completed: !item.completed } : item
+            );
+            saveState();
+            render();
+        }
+
+        function deleteSchedule(id) {
+            state.scheduleItems = state.scheduleItems.filter(item => item.id !== id);
+            saveState();
+            render();
+        }
+
+        function deleteTodo(id) {
+            state.todos = state.todos.filter(item => item.id !== id);
+            saveState();
+            render();
+        }
+
+        function deleteShopping(id) {
+            state.shopping = state.shopping.filter(item => item.id !== id);
+            saveState();
+            render();
+        }
+
+        function deleteNote(id) {
+            state.notes = state.notes.filter(note => note.id !== id);
+            if (state.editingNote?.id === id) {
+                state.editingNote = null;
+                state.noteTitle = '';
+                state.noteContent = '';
+            }
+            saveState();
+            render();
+        }
+
+        // Initialize app
+        loadState();
+        render();
+    </script>
+</body>
+</html>
+
+        function setColorScheme(scheme) {
+            state.colorScheme = scheme;
+            saveState();
+            render();
+        }
+
+        function setActiveTab(tab) {
+            state.activeTab = tab;
+            if (tab !== 'notes') {
+                state.editingNote = null;
+                state.noteTitle = '';
+                state.noteContent = '';
+            }
+            render();
+        }
+
+        function updateNewItem(value) {
+            state.newItem = value;
+        }
+
+        function updateNewTime(value) {
+            state.newTime = value;
+        }
+
+        function updateNoteTitle(value) {
+            state.noteTitle = value;
+        }
+
+        function updateNoteContent(value) {
+            state.noteContent = value;
+        }
+
+        function addItem() {
+            if (state.activeTab === 'schedule' && state.newItem.trim() && state.newTime) {
+                state.scheduleItems.push({
+                    id: Date.now(),
+                    time: state.newTime,
+                    task: state.newItem.trim(),
+                    completed: false
+                });
+                state.newItem = '';
+                state.newTime = '';
+            } else if (state.activeTab === 'todos' && state.newItem.trim()) {
+                state.todos.push({
+                    id: Date.now(),
+                    text: state.newItem.trim(),
+                    completed: false
+                });
+                state.newItem = '';
+            } else if (state.activeTab === 'shopping' && state.newItem.trim()) {
+                state.shopping.push({
+                    id: Date.now(),
+                    text: state.newItem.trim(),
+                    completed: false
+                });
+                state.newItem = '';
+            }
+            saveState();
+            render();
+        }
+
+        function addNote() {
+            if (state.editingNote && state.noteTitle.trim()) {
+                state.notes = state.notes.map(note =>
+                    note.id === state.editingNote.id
+                        ? { ...note, title: state.noteTitle.trim(), content: state.noteContent.trim(), lastEdited: new Date().toISOString() }
+                        : note
+                );
+                state.editingNote = null;
+            } else if (state.noteTitle.trim()) {
+                state.notes.push({
+                    id: Date.now(),
+                    title: state.noteTitle.trim(),
+                    content: state.noteContent.trim(),
+                    lastEdited: new Date().toISOString()
+                });
+            }
+            state.noteTitle = '';
+            state.noteContent = '';
+            saveState();
+            render();
+        }
